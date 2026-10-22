@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "brainage_combat_protocol",
+  "version": "${version}",
+  "name": "Brainage Combat Protocol",
+  "description": "Shared, versioned BM combat capability payload.",
+  "authors": ["brainage04"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {"main": ["io.github.brainage04.brainage_combat.protocol.CombatProtocol"]},
+  "depends": {"fabricloader": ">=0.19.3", "minecraft": "~26.2", "java": ">=25", "fabric-api": "*"}
+}
