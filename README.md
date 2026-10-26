@@ -13,4 +13,8 @@ The jar lands in `build/local-repo/io/github/brainage04/brainage-combat-protocol
 Brainage Minigames and the Companion resolve it from `../brainage-combat-protocol/build/local-repo`.
 It is not published anywhere else.
 
-The history up to 1.3.0 is the `protocol/` module of Brainage Minigames, split out with `git subtree`.
+Brainage Minigames keeps this repository as the git subtree `protocol/` and builds it from that
+source as its `:protocol` subproject (`build.gradle`); built on its own, `settings.gradle` selects
+`standalone.gradle`, which adds Loom and the local publication. Both produce the identical jar; the
+integration checks the sha256. Change the protocol here, then `git subtree pull --prefix=protocol`
+in Brainage Minigames.

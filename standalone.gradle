@@ -1,0 +1,33 @@
+// Root build file when this repository is built on its own (settings.gradle selects it). Brainage
+// Minigames' build never reads it: there the module is the :protocol subproject and build.gradle runs.
+buildscript {
+    repositories {
+        maven { url = 'https://maven.architectury.dev/' }
+        maven { url = 'https://maven.neoforged.net/releases/' }
+        maven { url = 'https://maven.fabricmc.net/' }
+        mavenCentral()
+    }
+    dependencies {
+        classpath "dev.architectury:architectury-loom:${project.architectury_loom_version}"
+    }
+}
+
+apply from: 'build.gradle'
+apply plugin: 'maven-publish'
+
+// Brainage Minigames nests the jar it builds from the same source; the Companion resolves this
+// publication from ../brainage-combat-protocol/build/local-repo, the way HudRendererLib is consumed.
+// Nothing is published remotely.
+publishing {
+    repositories {
+        maven {
+            name = 'local'
+            url = uri("${rootDir}/build/local-repo")
+        }
+    }
+    publications {
+        maven(MavenPublication) {
+            from components.java
+        }
+    }
+}
