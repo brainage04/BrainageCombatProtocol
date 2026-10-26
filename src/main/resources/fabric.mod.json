@@ -8,5 +8,5 @@
   "license": "MIT",
   "environment": "*",
   "entrypoints": {"main": ["io.github.brainage04.brainage_combat.protocol.CombatProtocol"]},
-  "depends": {"fabricloader": ">=0.19.5", "minecraft": "~26.3", "java": ">=25", "fabric-api": "*"}
+  "depends": {"fabricloader": ">=0.19.5", "minecraft": "~${minecraft_version}", "java": ">=25", "fabric-api": "*"}
 }
