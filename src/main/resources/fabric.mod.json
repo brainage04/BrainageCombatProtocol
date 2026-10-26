@@ -3,7 +3,7 @@
   "id": "brainage_combat_protocol",
   "version": "${version}",
   "name": "Brainage Combat Protocol",
-  "description": "Shared, versioned BM combat capability payload.",
+  "description": "Shared, versioned Skyport combat capability payload.",
   "authors": ["brainage04"],
   "license": "MIT",
   "environment": "*",

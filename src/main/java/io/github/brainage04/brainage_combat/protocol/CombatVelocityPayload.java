@@ -10,7 +10,7 @@ import net.minecraft.world.phys.Vec3;
 public record CombatVelocityPayload(int version, int entityId, short x, short y, short z)
         implements CustomPacketPayload {
     public static final Type<CombatVelocityPayload> TYPE =
-            new Type<>(Identifier.fromNamespaceAndPath("brainage_minigames", "combat_velocity"));
+            new Type<>(Identifier.fromNamespaceAndPath("skyport_minigames", "combat_velocity"));
     public static final StreamCodec<RegistryFriendlyByteBuf, CombatVelocityPayload> CODEC =
             StreamCodec.of(CombatVelocityPayload::encode, CombatVelocityPayload::decode);
 

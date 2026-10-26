@@ -8,7 +8,7 @@ import net.minecraft.resources.Identifier;
 /** A connection-scoped snapshot of entities whose match agreed to legacy sneak dimensions. */
 public record CombatShapePayload(int version, int[] entityIds) implements CustomPacketPayload {
     public static final Type<CombatShapePayload> TYPE =
-            new Type<>(Identifier.fromNamespaceAndPath("brainage_minigames", "combat_shape"));
+            new Type<>(Identifier.fromNamespaceAndPath("skyport_minigames", "combat_shape"));
     public static final StreamCodec<RegistryFriendlyByteBuf, CombatShapePayload> CODEC =
             StreamCodec.of(CombatShapePayload::encode, CombatShapePayload::decode);
 

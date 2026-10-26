@@ -10,7 +10,7 @@ public record CombatStatePayload(
         int version, String mode, boolean noAttackCooldown, boolean attackWhileUsing)
         implements CustomPacketPayload {
     public static final Type<CombatStatePayload> TYPE =
-            new Type<>(Identifier.fromNamespaceAndPath("brainage_minigames", "client_combat"));
+            new Type<>(Identifier.fromNamespaceAndPath("skyport_minigames", "client_combat"));
     public static final StreamCodec<RegistryFriendlyByteBuf, CombatStatePayload> CODEC =
             new StreamCodec<>() {
                 @Override

@@ -26,7 +26,7 @@ public record CombatTrackingPayload(
     public static final int HEAD = 5;
     public static final int VELOCITY = 6;
     public static final Type<CombatTrackingPayload> TYPE =
-            new Type<>(Identifier.fromNamespaceAndPath("brainage_minigames", "combat_tracking"));
+            new Type<>(Identifier.fromNamespaceAndPath("skyport_minigames", "combat_tracking"));
     public static final StreamCodec<RegistryFriendlyByteBuf, CombatTrackingPayload> CODEC =
             StreamCodec.of(CombatTrackingPayload::encode, CombatTrackingPayload::decode);
 

@@ -1,4 +1,4 @@
-// Root build file when this repository is built on its own (settings.gradle selects it). Brainage
+// Root build file when this repository is built on its own (settings.gradle selects it). Skyport
 // Minigames' build never reads it: there the module is the :protocol subproject and build.gradle runs.
 buildscript {
     repositories {
@@ -15,7 +15,7 @@ buildscript {
 apply from: 'build.gradle'
 apply plugin: 'maven-publish'
 
-// Brainage Minigames nests the jar it builds from the same source; the Companion resolves this
+// Skyport Minigames nests the jar it builds from the same source; the Companion resolves this
 // publication from ../brainage-combat-protocol/build/local-repo, the way HudRendererLib is consumed.
 // Nothing is published remotely.
 publishing {

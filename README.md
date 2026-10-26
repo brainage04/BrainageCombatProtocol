@@ -1,6 +1,6 @@
 # Brainage Combat Protocol
 
-The payloads Brainage Minigames (server) sends to Brainage Combat Companion (client): combat state,
+The payloads Skyport Minigames (server) sends to Brainage Combat Companion (client): combat state,
 shape, velocity and tracking. Both mods nest this one jar, so they always agree on the wire format.
 
 Build and publish to the local Maven repository both mods read:
@@ -10,11 +10,11 @@ Build and publish to the local Maven repository both mods read:
 ```
 
 The jar lands in `build/local-repo/io/github/brainage04/brainage-combat-protocol/<version>/`.
-Brainage Minigames and the Companion resolve it from `../brainage-combat-protocol/build/local-repo`.
+Skyport Minigames and the Companion resolve it from `../brainage-combat-protocol/build/local-repo`.
 It is not published anywhere else.
 
-Brainage Minigames keeps this repository as the git subtree `protocol/` and builds it from that
+Skyport Minigames keeps this repository as the git subtree `protocol/` and builds it from that
 source as its `:protocol` subproject (`build.gradle`); built on its own, `settings.gradle` selects
 `standalone.gradle`, which adds Loom and the local publication. Both produce the identical jar; the
 integration checks the sha256. Change the protocol here, then `git subtree pull --prefix=protocol`
-in Brainage Minigames.
+in Skyport Minigames.
