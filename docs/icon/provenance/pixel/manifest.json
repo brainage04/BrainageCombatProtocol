@@ -1,0 +1,32 @@
+{
+  "entries": [
+    {
+      "slug": "a",
+      "label": "Two swords, one each way, at their native 16x16: the vanilla diamond sword at (8,1) pointing up-right, the vanilla iron sword transposed exactly 180 degrees at (8,15) pointing down-left. Both are centred on x 8..23 with 8 clear columns either side, and their tips almost meet in the middle: the client half and the server half of one versioned payload, which is what the library carries.",
+      "native": "32x32",
+      "shipped": "512x512",
+      "in_jar": "128x128",
+      "enlargement": "16x NEAREST",
+      "sha256": "b84bf2bdf1d0df12a746379e83a7ef2f22c63a08039e4574906be2e417a2a143",
+      "bytes": 3084,
+      "in_jar_sha256": "b0a8c51b93e25de3158b2c76e6d43844f6b72dd4f74f7b3cfce5ac5df8907fd6",
+      "in_jar_bytes": 624,
+      "source": "Vanilla Java 26.2 client jar: item/diamond_sword.png, item/iron_sword.png",
+      "notes": "Two swords, one each way, at their native 16x16: the vanilla diamond sword at (8,1) pointing up-right, the vanilla iron sword transposed exactly 180 degrees at (8,15) pointing down-left. Both are centred on x 8..23 with 8 clear columns either side, and their tips almost meet in the middle: the client half and the server half of one versioned payload, which is what the library carries."
+    },
+    {
+      "slug": "b",
+      "label": "The same two vanilla swords crossing at the canvas centre: both centred on (16,16), the diamond sword untransposed and the iron sword transposed exactly 90 degrees counter-clockwise, the iron held at 78% brightness (integer 200/255) so the crossing reads as two objects rather than one. The pair sits at native 16x16 with an 8 px margin on every side, so the emblem is compact rather than filling the canvas edge to edge.",
+      "native": "32x32",
+      "shipped": "512x512",
+      "in_jar": "128x128",
+      "enlargement": "16x NEAREST",
+      "sha256": "93adfaa2b7e39d207df57753efc7eac18f32e8a17e602fb94b4829c62b702afc",
+      "bytes": 2721,
+      "in_jar_sha256": "7d1a40b427171664c24e63501a438a3b3c8e1e66fb3073bb156a284d975075e9",
+      "in_jar_bytes": 560,
+      "source": "Vanilla Java 26.2 client jar: item/diamond_sword.png, item/iron_sword.png",
+      "notes": "The same two vanilla swords crossing at the canvas centre: both centred on (16,16), the diamond sword untransposed and the iron sword transposed exactly 90 degrees counter-clockwise, the iron held at 78% brightness (integer 200/255) so the crossing reads as two objects rather than one. The pair sits at native 16x16 with an 8 px margin on every side, so the emblem is compact rather than filling the canvas edge to edge."
+    }
+  ]
+}
