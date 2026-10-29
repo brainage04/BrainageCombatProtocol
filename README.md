@@ -1,7 +1,11 @@
 # Brainage Combat Protocol
 
 The payloads Skyport Minigames (server) sends to Brainage Combat Companion (client): combat state,
-shape, velocity and tracking. Both mods nest this one jar, so they always agree on the wire format.
+shape, velocity and tracking, and the boat air speed an ice boat race's own boats keep. Both mods
+nest this one jar, so they always agree on the wire format.
+
+Every payload is additive: a client that does not know one never registers it, the server's
+`canSend` for it is false, and the server then leaves that behaviour to the vanilla client.
 
 Build and publish to the local Maven repository both mods read:
 

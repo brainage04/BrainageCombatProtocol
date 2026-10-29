@@ -17,5 +17,7 @@ public final class CombatProtocol implements ModInitializer {
                 .register(CombatShapePayload.TYPE, CombatShapePayload.CODEC);
         PayloadTypeRegistry.clientboundPlay()
                 .register(CombatTrackingPayload.TYPE, CombatTrackingPayload.CODEC);
+        PayloadTypeRegistry.clientboundPlay()
+                .register(BoatDropSpeedPayload.TYPE, BoatDropSpeedPayload.CODEC);
     }
 }
