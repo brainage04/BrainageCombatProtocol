@@ -1,7 +1,7 @@
 # Brainage Combat Protocol
 
 The payloads Skyport Minigames (server) sends to Brainage Combat Companion (client): combat state,
-shape, velocity and tracking, and the boat air speed an ice boat race's own boats keep. Both mods
+shape, velocity and tracking, the boat air speed an ice boat race's own boats keep, and whether a legacy match allows modern swimming. Both mods
 nest this one jar, so they always agree on the wire format.
 
 Every payload is additive: a client that does not know one never registers it, the server's
