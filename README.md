@@ -7,6 +7,10 @@ nest this one jar, so they always agree on the wire format.
 Every payload is additive: a client that does not know one never registers it, the server's
 `canSend` for it is false, and the server then leaves that behaviour to the vanilla client.
 
+The combat state payload names the mode modern combat plays under: `26.3`, the same id the
+commands, settings and recordings use. A companion must therefore recognise 1.8 and 1.7 as the
+legacy modes rather than keying modern combat on a name it might not know.
+
 Build and publish to the local Maven repository both mods read:
 
 ```

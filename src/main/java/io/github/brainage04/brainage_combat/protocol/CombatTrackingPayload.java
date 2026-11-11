@@ -98,11 +98,10 @@ public record CombatTrackingPayload(
                     throw new IllegalArgumentException(
                             "Unknown legacy tracking update: " + payload.kind());
         }
-        if (payload.kind() != VELOCITY) {
-            buffer.writeByte(payload.yaw());
-            if (payload.kind() != HEAD) buffer.writeByte(payload.pitch());
-            if (payload.kind() != HEAD) buffer.writeBoolean(payload.onGround());
-        }
+        if (payload.kind() == VELOCITY) return;
+        buffer.writeByte(payload.yaw());
+        if (payload.kind() != HEAD) buffer.writeByte(payload.pitch());
+        if (payload.kind() != HEAD) buffer.writeBoolean(payload.onGround());
     }
 
     @Override
