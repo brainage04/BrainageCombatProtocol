@@ -5,11 +5,9 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 
-/** Historical remote-player update semantics, separate from the player's own motion channel. */
 public record CombatTrackingPayload(
         int version,
         int entityId,
-        int mode,
         int kind,
         int x,
         int y,
@@ -31,17 +29,15 @@ public record CombatTrackingPayload(
             StreamCodec.of(CombatTrackingPayload::encode, CombatTrackingPayload::decode);
 
     public boolean valid() {
-        return version == CombatProtocol.VERSION
-                && (mode == 1 || mode == 2)
-                && kind >= INITIAL
-                && kind <= VELOCITY;
+        return this.version == CombatProtocol.VERSION
+                && this.kind >= INITIAL
+                && this.kind <= VELOCITY;
     }
 
-    private static CombatTrackingPayload decode(RegistryFriendlyByteBuf buffer) {
-        int version = buffer.readVarInt();
-        int entityId = buffer.readVarInt();
-        int mode = buffer.readUnsignedByte();
-        int kind = buffer.readUnsignedByte();
+    private static CombatTrackingPayload decode(final RegistryFriendlyByteBuf buffer) {
+        final int version = buffer.readVarInt();
+        final int entityId = buffer.readVarInt();
+        final int kind = buffer.readUnsignedByte();
         int x = 0;
         int y = 0;
         int z = 0;
@@ -65,17 +61,16 @@ public record CombatTrackingPayload(
             default ->
                     throw new IllegalArgumentException("Unknown legacy tracking update: " + kind);
         }
-        byte yaw = kind == VELOCITY ? 0 : buffer.readByte();
-        byte pitch = kind == VELOCITY || kind == HEAD ? 0 : buffer.readByte();
-        boolean onGround = kind != VELOCITY && kind != HEAD && buffer.readBoolean();
-        return new CombatTrackingPayload(
-                version, entityId, mode, kind, x, y, z, yaw, pitch, onGround);
+        final byte yaw = kind == VELOCITY ? 0 : buffer.readByte();
+        final byte pitch = kind == VELOCITY || kind == HEAD ? 0 : buffer.readByte();
+        final boolean onGround = kind != VELOCITY && kind != HEAD && buffer.readBoolean();
+        return new CombatTrackingPayload(version, entityId, kind, x, y, z, yaw, pitch, onGround);
     }
 
-    private static void encode(RegistryFriendlyByteBuf buffer, CombatTrackingPayload payload) {
+    private static void encode(
+            final RegistryFriendlyByteBuf buffer, final CombatTrackingPayload payload) {
         buffer.writeVarInt(payload.version());
         buffer.writeVarInt(payload.entityId());
-        buffer.writeByte(payload.mode());
         buffer.writeByte(payload.kind());
         switch (payload.kind()) {
             case INITIAL, TELEPORT -> {
@@ -98,10 +93,14 @@ public record CombatTrackingPayload(
                     throw new IllegalArgumentException(
                             "Unknown legacy tracking update: " + payload.kind());
         }
-        if (payload.kind() == VELOCITY) return;
+        if (payload.kind() == VELOCITY) {
+            return;
+        }
         buffer.writeByte(payload.yaw());
-        if (payload.kind() != HEAD) buffer.writeByte(payload.pitch());
-        if (payload.kind() != HEAD) buffer.writeBoolean(payload.onGround());
+        if (payload.kind() != HEAD) {
+            buffer.writeByte(payload.pitch());
+            buffer.writeBoolean(payload.onGround());
+        }
     }
 
     @Override

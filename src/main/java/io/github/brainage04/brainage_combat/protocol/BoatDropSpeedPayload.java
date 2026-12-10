@@ -5,34 +5,32 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 
-/**
- * The share of vanilla's air drag a racer's own boat keeps through the air ({@code boat_air_drag}),
- * and whether the client applies it: the boat moves on the driver's client, so only the client can
- * change the fall itself. Additive: a client that does not know this payload never registers it, so
- * the server's {@code canSend} is false and it is never sent.
- */
 public record BoatDropSpeedPayload(int version, int percent, boolean active)
         implements CustomPacketPayload {
+    private static final int MAX_PERCENT = 100;
+
     public static final Type<BoatDropSpeedPayload> TYPE =
             new Type<>(Identifier.fromNamespaceAndPath("skyport_minigames", "boat_drop_speed"));
     public static final StreamCodec<RegistryFriendlyByteBuf, BoatDropSpeedPayload> CODEC =
             StreamCodec.of(BoatDropSpeedPayload::encode, BoatDropSpeedPayload::decode);
 
-    public BoatDropSpeedPayload(int percent, boolean active) {
+    public BoatDropSpeedPayload(final int percent, final boolean active) {
         this(CombatProtocol.VERSION, percent, active);
     }
 
-    /** Whether this may change the local boat: a payload from another protocol never does. */
     public boolean supported() {
-        return version == CombatProtocol.VERSION && percent >= 0 && percent <= 100;
+        return this.version == CombatProtocol.VERSION
+                && this.percent >= 0
+                && this.percent <= MAX_PERCENT;
     }
 
-    private static BoatDropSpeedPayload decode(RegistryFriendlyByteBuf buffer) {
+    private static BoatDropSpeedPayload decode(final RegistryFriendlyByteBuf buffer) {
         return new BoatDropSpeedPayload(
                 buffer.readVarInt(), buffer.readVarInt(), buffer.readBoolean());
     }
 
-    private static void encode(RegistryFriendlyByteBuf buffer, BoatDropSpeedPayload payload) {
+    private static void encode(
+            final RegistryFriendlyByteBuf buffer, final BoatDropSpeedPayload payload) {
         buffer.writeVarInt(payload.version());
         buffer.writeVarInt(payload.percent());
         buffer.writeBoolean(payload.active());

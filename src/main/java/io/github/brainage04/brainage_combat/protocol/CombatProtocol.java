@@ -3,9 +3,8 @@ package io.github.brainage04.brainage_combat.protocol;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 
-/** Loaded once by Fabric even when both BM and the companion nest this protocol mod. */
 public final class CombatProtocol implements ModInitializer {
-    public static final int VERSION = 1;
+    public static final int VERSION = 2;
 
     @Override
     public void onInitialize() {

@@ -5,18 +5,18 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 
-/** A connection-scoped snapshot of entities whose match agreed to legacy sneak dimensions. */
 public record CombatShapePayload(int version, int[] entityIds) implements CustomPacketPayload {
     public static final Type<CombatShapePayload> TYPE =
             new Type<>(Identifier.fromNamespaceAndPath("skyport_minigames", "combat_shape"));
     public static final StreamCodec<RegistryFriendlyByteBuf, CombatShapePayload> CODEC =
             StreamCodec.of(CombatShapePayload::encode, CombatShapePayload::decode);
 
-    private static CombatShapePayload decode(RegistryFriendlyByteBuf buffer) {
+    private static CombatShapePayload decode(final RegistryFriendlyByteBuf buffer) {
         return new CombatShapePayload(buffer.readVarInt(), buffer.readVarIntArray());
     }
 
-    private static void encode(RegistryFriendlyByteBuf buffer, CombatShapePayload payload) {
+    private static void encode(
+            final RegistryFriendlyByteBuf buffer, final CombatShapePayload payload) {
         buffer.writeVarInt(payload.version());
         buffer.writeVarIntArray(payload.entityIds());
     }

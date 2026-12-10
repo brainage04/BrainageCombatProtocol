@@ -3,7 +3,7 @@
   "id": "brainage_combat_protocol",
   "version": "${version}",
   "name": "Brainage Combat Protocol",
-  "description": "Shared, versioned Skyport combat capability payload.",
+  "description": "Shared versioned protocol for Skyport 1.7 and 26.3 combat payloads, race-boat collision, and boat air physics.",
   "authors": ["brainage04"],
   "license": "MIT",
   "icon": "assets/brainage_combat_protocol/icon.png",
