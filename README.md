@@ -1,8 +1,7 @@
 # Brainage Combat Protocol
 
 Shared payloads and physics helpers between Skyport Minigames (server) and Brainage Combat Companion
-(client): combat state, shape, velocity, legacy remote tracking, legacy swimming override, boat air
-speed, race-boat collision (`RaceBoatCollision`), and boat air physics constants (`BoatAirPhysics`).
+(client): combat state, shape, velocity, legacy remote tracking, boat air speed, race-boat collision (`RaceBoatCollision`), and boat air physics constants (`BoatAirPhysics`).
 Both mods nest this jar so they always agree on the wire format and shared constants.
 
 Every payload is additive: a client that does not know one never registers it, the server's
