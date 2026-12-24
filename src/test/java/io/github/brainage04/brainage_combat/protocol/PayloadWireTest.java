@@ -1,5 +1,6 @@
 package io.github.brainage04.brainage_combat.protocol;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.params.provider.Arguments.arguments;
@@ -86,7 +87,14 @@ class PayloadWireTest {
             final T payload,
             final String bytes) {
         assertEquals(bytes, encode(codec, payload), "sent");
-        assertEquals(bytes, encode(codec, decode(codec, bytes)), "received and sent on");
+        final T received = decode(codec, bytes);
+        if (payload instanceof CombatShapePayload(final int version, final int[] entityIds)) {
+            final CombatShapePayload shape = (CombatShapePayload) received;
+            assertEquals(version, shape.version(), "received");
+            assertArrayEquals(entityIds, shape.entityIds(), "received");
+        } else {
+            assertEquals(payload, received, "received");
+        }
     }
 
     @ParameterizedTest(name = "{0}")
