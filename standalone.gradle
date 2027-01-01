@@ -21,7 +21,7 @@ apply from: 'build.gradle'
 apply plugin: 'maven-publish'
 
 // Skyport Minigames nests the jar it builds from the same source; the Companion resolves this
-// publication from ../brainage-combat-protocol/build/local-repo, the way HudRendererLib is consumed.
+// publication from ../BrainageCombatProtocol/build/local-repo, the way HudRendererLib is consumed.
 // Nothing is published remotely.
 publishing {
     repositories {

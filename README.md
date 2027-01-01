@@ -20,7 +20,7 @@ Build and publish to the local Maven repo both mods read:
 `./gradlew --no-daemon test` alone checks the bytes of every payload and that broken ones are refused.
 
 The jar lands in `build/local-repo/io/github/brainage04/brainage-combat-protocol/<version>/`.
-Skyport Minigames and the Companion resolve it from `../brainage-combat-protocol/build/local-repo`.
+Skyport Minigames and the Companion resolve it from `../BrainageCombatProtocol/build/local-repo`.
 It is not published anywhere else.
 
 Skyport Minigames keeps this repo as the git subtree `protocol/` and builds it from that source as

@@ -1,5 +1,5 @@
 {
-  "jar": "/home/thomas/.gradle/caches/fabric-loom/26.2/minecraft-merged.jar",
+  "jar": "<gradle-user-home>/caches/fabric-loom/26.2/minecraft-merged.jar",
   "job": "fabric-loom 26.2 merged client jar",
   "members": {
     "diamond_sword.png": {
