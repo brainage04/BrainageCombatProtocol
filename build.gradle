@@ -1,0 +1,37 @@
+// The protocol module. Skyport Minigames builds it as its :protocol subproject (a git subtree of this
+// repository); built on its own, standalone.gradle loads Loom and adds the local Maven publication.
+// Both builds read the versions from the root project and produce the identical jar.
+apply plugin: 'dev.architectury.loom-no-remap'
+apply plugin: 'dev.architectury.loom'
+
+group = 'io.github.brainage04'
+version = '1.0.0'
+base.archivesName = 'brainage-combat-protocol'
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://maven.fabricmc.net/' }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${rootProject.minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${rootProject.loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${rootProject.fabric_api_version}"
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.13.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(25)
+    withSourcesJar()
+}
+loom.runs.clear()
+test { useJUnitPlatform() }
+processResources {
+    inputs.property 'version', project.version
+    inputs.property 'minecraft_version', rootProject.minecraft_version
+    filesMatching('fabric.mod.json') {
+        expand(version: project.version, minecraft_version: rootProject.minecraft_version)
+    }
+}
+jar { from(file('LICENSE')) }

@@ -1,0 +1,19 @@
+{
+  "jar": "<gradle-user-home>/caches/fabric-loom/26.2/minecraft-merged.jar",
+  "job": "fabric-loom 26.2 merged client jar",
+  "members": {
+    "diamond_sword.png": {
+      "jar_member": "assets/minecraft/textures/item/diamond_sword.png",
+      "bytes": 194,
+      "sha256": "5634a8cb79a70beb306210de9ec492fc2d4dc8f739372683e9882ef06bf63008",
+      "byte_identical_to_jar": true
+    },
+    "iron_sword.png": {
+      "jar_member": "assets/minecraft/textures/item/iron_sword.png",
+      "bytes": 194,
+      "sha256": "455f2c306a9ddc1da19b04603ae0047211e2f4e4817b105573fcdc29b3c6945f",
+      "byte_identical_to_jar": true
+    }
+  },
+  "note": "Every member was extracted with `unzip -p <jar> <member> > <file>`; hashes re-verified against the jar on 2026-10-27."
+}
