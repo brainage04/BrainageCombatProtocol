@@ -2,16 +2,23 @@ package io.github.brainage04.brainage_combat.protocol;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 import io.netty.buffer.ByteBufUtil;
 import io.netty.buffer.Unpooled;
+import io.netty.handler.codec.DecoderException;
+import io.netty.handler.codec.EncoderException;
+import java.util.List;
 import java.util.function.Function;
 import java.util.stream.Stream;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.world.phys.Vec3;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -137,19 +144,147 @@ class PayloadWireTest {
         assertThrows(RuntimeException.class, () -> decode(codec, bytes));
     }
 
+    @Test
+    void aNegativePlayerListIsRefusedAsADecoderError() {
+        assertThrows(
+                DecoderException.class,
+                () -> decode(CombatShapePayload.CODEC, "02" + "ffffffff0f"));
+    }
+
+    @Test
+    void payloadsFromAnotherProtocolAreNotSupported() {
+        final int otherVersion = CombatProtocol.VERSION + 1;
+        assertFalse(new CombatStatePayload(otherVersion, "1.7", false, false).supported());
+        assertFalse(new CombatShapePayload(otherVersion, new int[] {1}).supported());
+        final CombatVelocityPayload velocity =
+                new CombatVelocityPayload(otherVersion, 1, (short) 0, (short) 0, (short) 0);
+        assertFalse(velocity.supported());
+        final CombatTrackingPayload tracking =
+                new CombatTrackingPayload(
+                        otherVersion,
+                        1,
+                        CombatTrackingPayload.POSITION,
+                        0,
+                        0,
+                        0,
+                        (byte) 0,
+                        (byte) 0,
+                        false);
+        assertFalse(tracking.valid());
+        assertFalse(new BoatDropSpeedPayload(otherVersion, 50, true).supported());
+        assertTrue(new CombatShapePayload(CombatProtocol.VERSION, new int[0]).supported());
+        final CombatVelocityPayload current =
+                new CombatVelocityPayload(
+                        CombatProtocol.VERSION, 1, (short) 0, (short) 0, (short) 0);
+        assertTrue(current.supported());
+    }
+
+    @Test
+    void combatStateIsSupportedOnlyForKnownModes() {
+        assertTrue(state("26.3", false, false).supported());
+        assertFalse(state("26.3", true, false).supported());
+        assertFalse(state("26.3", false, true).supported());
+        assertTrue(state("1.7", true, true).supported());
+        assertFalse(state("1.8", false, false).supported());
+        assertFalse(state(null, false, false).supported());
+    }
+
+    @Test
+    void boatDropSpeedAcceptsOnlyWholePercents() {
+        assertTrue(new BoatDropSpeedPayload(0, false).supported());
+        assertTrue(new BoatDropSpeedPayload(100, true).supported());
+        assertFalse(new BoatDropSpeedPayload(-1, true).supported());
+        assertFalse(new BoatDropSpeedPayload(101, true).supported());
+    }
+
+    @Test
+    void trackingValidityMatchesEachKindsWireRange() {
+        assertTrue(tracked(CombatTrackingPayload.POSITION, -128, 0, 127).valid());
+        assertTrue(tracked(CombatTrackingPayload.POSITION_ROTATION, 127, -128, 0).valid());
+        assertFalse(tracked(CombatTrackingPayload.POSITION, 128, 0, 0).valid());
+        assertFalse(tracked(CombatTrackingPayload.POSITION_ROTATION, 0, 0, -129).valid());
+        final CombatTrackingPayload maxVelocity =
+                tracked(CombatTrackingPayload.VELOCITY, Short.MIN_VALUE, 0, Short.MAX_VALUE);
+        assertTrue(maxVelocity.valid());
+        assertFalse(tracked(CombatTrackingPayload.VELOCITY, Short.MAX_VALUE + 1, 0, 0).valid());
+        assertFalse(tracked(CombatTrackingPayload.VELOCITY, 0, Short.MIN_VALUE - 1, 0).valid());
+        final CombatTrackingPayload initial =
+                tracked(CombatTrackingPayload.INITIAL, Integer.MIN_VALUE, 0, Integer.MAX_VALUE);
+        assertTrue(initial.valid());
+        final CombatTrackingPayload teleport =
+                tracked(CombatTrackingPayload.TELEPORT, Integer.MIN_VALUE, 0, Integer.MAX_VALUE);
+        assertTrue(teleport.valid());
+        assertTrue(tracked(CombatTrackingPayload.HEAD, 0, 0, 0).valid());
+        assertFalse(tracked(-1, 0, 0, 0).valid());
+        assertFalse(tracked(CombatTrackingPayload.VELOCITY + 1, 0, 0, 0).valid());
+    }
+
+    @Test
+    void outOfRangeTrackingUpdatesCannotWrapOrLeaveAPartialFrame() {
+        final RegistryFriendlyByteBuf output = buffer(new byte[0]);
+        try {
+            for (CombatTrackingPayload update :
+                    List.of(
+                            tracked(CombatTrackingPayload.POSITION, 128, 0, 0),
+                            tracked(CombatTrackingPayload.POSITION_ROTATION, 0, -129, 0),
+                            tracked(CombatTrackingPayload.VELOCITY, 0, 0, 32768),
+                            tracked(256, 0, 0, 0))) {
+                assertThrows(
+                        EncoderException.class,
+                        () -> CombatTrackingPayload.CODEC.encode(output, update));
+                assertEquals(0, output.writerIndex());
+            }
+        } finally {
+            output.release();
+        }
+    }
+
+    @Test
+    void velocityQuantizationClampsBeforeScaling() {
+        final CombatVelocityPayload payload =
+                CombatVelocityPayload.fromMovement(7, new Vec3(100.0, -100.0, 1.0));
+        assertEquals(CombatProtocol.VERSION, payload.version());
+        assertEquals(31200, payload.x());
+        assertEquals(-31200, payload.y());
+        assertEquals(8000, payload.z());
+        assertEquals(3.9, payload.movement().x, 1.0e-9);
+        assertEquals(-3.9, payload.movement().y, 1.0e-9);
+        assertEquals(1.0, payload.movement().z, 1.0e-9);
+    }
+
+    private static CombatStatePayload state(
+            final String mode, final boolean noAttackCooldown, final boolean attackWhileUsing) {
+        return new CombatStatePayload(
+                CombatProtocol.VERSION, mode, noAttackCooldown, attackWhileUsing);
+    }
+
+    private static CombatTrackingPayload tracked(
+            final int kind, final int x, final int y, final int z) {
+        return new CombatTrackingPayload(
+                CombatProtocol.VERSION, 1, kind, x, y, z, (byte) 0, (byte) 0, false);
+    }
+
     private static <T> String encode(
             final StreamCodec<RegistryFriendlyByteBuf, T> codec, final T payload) {
         final RegistryFriendlyByteBuf buffer = buffer(new byte[0]);
-        codec.encode(buffer, payload);
-        return ByteBufUtil.hexDump(buffer);
+        try {
+            codec.encode(buffer, payload);
+            return ByteBufUtil.hexDump(buffer);
+        } finally {
+            buffer.release();
+        }
     }
 
     private static <T> T decode(
             final StreamCodec<RegistryFriendlyByteBuf, T> codec, final String bytes) {
         final RegistryFriendlyByteBuf buffer = buffer(ByteBufUtil.decodeHexDump(bytes));
-        final T payload = codec.decode(buffer);
-        assertEquals(0, buffer.readableBytes(), "bytes left over");
-        return payload;
+        try {
+            final T payload = codec.decode(buffer);
+            assertEquals(0, buffer.readableBytes(), "bytes left over");
+            return payload;
+        } finally {
+            buffer.release();
+        }
     }
 
     private static RegistryFriendlyByteBuf buffer(final byte[] bytes) {
