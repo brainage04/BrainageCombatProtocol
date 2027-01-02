@@ -2,3 +2,4 @@ build/
 .build.lock
 .gametest.lock
 .gradle/
+logs/

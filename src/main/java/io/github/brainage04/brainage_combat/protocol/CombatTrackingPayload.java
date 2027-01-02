@@ -1,5 +1,6 @@
 package io.github.brainage04.brainage_combat.protocol;
 
+import io.netty.handler.codec.EncoderException;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -29,9 +30,25 @@ public record CombatTrackingPayload(
             StreamCodec.of(CombatTrackingPayload::encode, CombatTrackingPayload::decode);
 
     public boolean valid() {
-        return this.version == CombatProtocol.VERSION
-                && this.kind >= INITIAL
-                && this.kind <= VELOCITY;
+        return this.version == CombatProtocol.VERSION && this.fitsWire();
+    }
+
+    private boolean fitsWire() {
+        return switch (this.kind) {
+            case INITIAL, TELEPORT, ROTATION, HEAD -> true;
+            case POSITION, POSITION_ROTATION ->
+                    fitsByte(this.x) && fitsByte(this.y) && fitsByte(this.z);
+            case VELOCITY -> fitsShort(this.x) && fitsShort(this.y) && fitsShort(this.z);
+            default -> false;
+        };
+    }
+
+    private static boolean fitsByte(final int value) {
+        return value >= Byte.MIN_VALUE && value <= Byte.MAX_VALUE;
+    }
+
+    private static boolean fitsShort(final int value) {
+        return value >= Short.MIN_VALUE && value <= Short.MAX_VALUE;
     }
 
     private static CombatTrackingPayload decode(final RegistryFriendlyByteBuf buffer) {
@@ -69,6 +86,9 @@ public record CombatTrackingPayload(
 
     private static void encode(
             final RegistryFriendlyByteBuf buffer, final CombatTrackingPayload payload) {
+        if (!payload.fitsWire()) {
+            throw new EncoderException("Unrepresentable legacy tracking update: " + payload);
+        }
         buffer.writeVarInt(payload.version());
         buffer.writeVarInt(payload.entityId());
         buffer.writeByte(payload.kind());
@@ -89,9 +109,6 @@ public record CombatTrackingPayload(
                 buffer.writeShort(payload.z());
             }
             case ROTATION, HEAD -> {}
-            default ->
-                    throw new IllegalArgumentException(
-                            "Unknown legacy tracking update: " + payload.kind());
         }
         if (payload.kind() == VELOCITY) {
             return;

@@ -16,6 +16,10 @@ public record CombatVelocityPayload(int version, int entityId, short x, short y,
     public static final StreamCodec<RegistryFriendlyByteBuf, CombatVelocityPayload> CODEC =
             StreamCodec.of(CombatVelocityPayload::encode, CombatVelocityPayload::decode);
 
+    public boolean supported() {
+        return this.version == CombatProtocol.VERSION;
+    }
+
     public static CombatVelocityPayload fromMovement(final int entityId, final Vec3 movement) {
         return new CombatVelocityPayload(
                 CombatProtocol.VERSION,

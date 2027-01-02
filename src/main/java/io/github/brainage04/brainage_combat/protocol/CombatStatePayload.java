@@ -35,9 +35,9 @@ public record CombatStatePayload(
 
     public boolean supported() {
         return this.version == CombatProtocol.VERSION
-                && (this.mode.equals("26.3")
+                && ("26.3".equals(this.mode)
                         ? !this.noAttackCooldown && !this.attackWhileUsing
-                        : this.mode.equals("1.7"));
+                        : "1.7".equals(this.mode));
     }
 
     @Override
